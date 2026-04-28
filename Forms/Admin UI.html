@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay AQMS - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; }
+        .sidebar-bg { background-color: #0d1b2a; }
+        .main-bg { background: linear-gradient(135deg, #1b263b 0%, #0d1b2a 100%); }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        .sidebar-item-active { 
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen overflow-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const SidebarItem = ({ icon, label, active, onClick, color = "text-blue-400" }) => (
+            <div 
+                onClick={onClick}
+                className={`flex items-center space-x-3 px-4 py-3 cursor-pointer transition-all duration-200 ${active ? 'sidebar-item-active text-white' : 'text-gray-400 hover:text-white'}`}
+            >
+                <i className={`${icon} text-lg ${active ? color : 'text-gray-400'}`}></i>
+                <span className="text-sm font-medium">{label}</span>
+            </div>
+        );
+
+        const Header = () => (
+            <div className="flex justify-between items-center px-6 py-3 bg-opacity-90 backdrop-blur-sm">
+                <div className="flex items-center space-x-4">
+                    <i className="fas fa-bars text-gray-300 cursor-pointer"></i>
+                    <h1 className="text-xl font-bold text-white tracking-wider">BARANGAY AQMS - ADMIN</h1>
+                </div>
+                <div className="flex items-center space-x-4">
+                    <span className="text-gray-400 text-sm">Admin-01</span>
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" className="w-8 h-8 rounded-full border border-gray-600" alt="Profile" />
+                    <button className="flex items-center space-x-2 bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-500 border border-yellow-600/50 px-3 py-1 rounded transition-colors text-xs font-bold uppercase tracking-tight">
+                        <i className="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        );
+
+        const Dashboard = () => (
+            <div className="grid grid-cols-3 gap-6">
+                {/* Live AQMS Summary */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-wind text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Live AQMS Summary</h2>
+                        </div>
+                        <div className="space-y-3 text-sm font-medium text-gray-700">
+                            <div className="flex justify-between items-center">
+                                <span>Current AQI: <span className="text-green-600">35 (Good)</span></span>
+                                <div className="flex items-center"><span className="text-[10px] uppercase mr-1">Live</span><div className="w-3 h-3 bg-green-500 rounded-sm animate-pulse"></div></div>
+                            </div>
+                            <p>Highest PM2.5: <span className="text-gray-900">Barangay A (12 μg/m³)</span></p>
+                            <p>Lowest AQI: <span className="text-gray-900">Barangay C (28)</span></p>
+                            <p>All Sensors Online: <span className="text-gray-900">8/8</span></p>
+                        </div>
+                    </div>
+                    <button className="mt-6 w-full border border-yellow-600 text-yellow-700 font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-yellow-50 uppercase text-xs">
+                        <i className="fas fa-plus-circle"></i>
+                        <span>View All Sensors</span>
+                    </button>
+                </div>
+
+                {/* Registration Overview */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-users text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Registration Overview</h2>
+                        </div>
+                        <div className="space-y-4 text-sm font-medium">
+                            <div className="flex justify-between">
+                                <span className="text-gray-600">Total Registered:</span>
+                                <span className="text-gray-900 font-bold">3,450</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-gray-600">New Last 7 Days:</span>
+                                <span className="text-gray-900 font-bold">120</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-gray-600">Registrations Pending:</span>
+                                <span className="text-gray-900 font-bold">15</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button className="mt-6 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-check-circle"></i>
+                        <span>Add New Registration</span>
+                    </button>
+                </div>
+
+                {/* Alert Log */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-bell text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase leading-tight">Alert Log & Notifications</h2>
+                        </div>
+                        <div className="overflow-hidden rounded border border-gray-100">
+                            <table className="w-full text-[10px] text-left">
+                                <thead className="bg-[#0d1b2a] text-white">
+                                    <tr>
+                                        <th className="p-1">Date/Time</th>
+                                        <th className="p-1">Alert Type</th>
+                                        <th className="p-1 text-right">Barangay</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className="bg-blue-50 border-b border-gray-100">
+                                        <td className="p-1">2023-11-19 15:30</td>
+                                        <td className="p-1 font-bold">High PM10</td>
+                                        <td className="p-1 text-right">Bgy. D</td>
+                                    </tr>
+                                    <tr className="bg-white">
+                                        <td className="p-1">2023-11-18 10:15</td>
+                                        <td className="p-1 font-bold">Device Offline</td>
+                                        <td className="p-1 text-right">Bgy. G</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <button className="mt-4 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <span>Acknowledge All Alerts</span>
+                    </button>
+                </div>
+
+                {/* AQMS Trends */}
+                <div className="bg-white rounded-xl p-5 card-shadow">
+                    <div className="flex items-center space-x-2 mb-4">
+                        <i className="fas fa-chart-line text-yellow-600 text-2xl"></i>
+                        <h2 className="text-lg font-bold text-gray-800 uppercase">AQMS Trends (7 Days)</h2>
+                    </div>
+                    <div className="h-40 bg-gray-50 flex flex-col justify-end p-2 relative">
+                        <div className="flex justify-center space-x-4 mb-4 text-[10px]">
+                            <div className="flex items-center"><div className="w-3 h-1 bg-cyan-400 mr-1"></div>Average AQI</div>
+                            <div className="flex items-center"><div className="w-3 h-1 bg-orange-300 mr-1"></div>PM2.5</div>
+                        </div>
+                        <div className="flex items-end justify-between h-20 px-2 space-x-1">
+                            {[25, 40, 53, 28, 44, 28, 28].map((v, i) => (
+                                <div key={i} className="flex-1 flex flex-col items-center">
+                                    <div className="w-full bg-orange-200" style={{height: `${v}%`}}></div>
+                                    <div className="w-1 h-1 rounded-full bg-cyan-500 absolute bottom-6" style={{bottom: `${v + 10}px`}}></div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="flex justify-between text-[8px] text-gray-400 mt-2">
+                            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                        </div>
+                    </div>
+                    <button className="mt-4 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-download"></i>
+                        <span>Export Trend Data to CSV</span>
+                    </button>
+                </div>
+
+                {/* Reports Snapshot */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-file-alt text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Reports Snapshot</h2>
+                        </div>
+                        <div className="space-y-3 text-sm">
+                            <p className="font-medium">Total Reports Generated: <span className="font-bold">45</span></p>
+                            <div className="bg-gray-50 p-2 rounded">
+                                <p className="text-xs text-gray-500 mb-1">Common Service Requested:</p>
+                                <p className="font-bold">Certification (25)</p>
+                            </div>
+                            <p className="font-medium">Recent Reports</p>
+                        </div>
+                    </div>
+                    <button className="mt-4 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-plus"></i>
+                        <span>View All Reports</span>
+                    </button>
+                </div>
+
+                {/* Device Status */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-microchip text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Device Status & Health</h2>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <div className="relative w-24 h-24">
+                                <svg className="w-full h-full" viewBox="0 0 36 36">
+                                    <path className="text-green-500" strokeDasharray="80, 100" strokeWidth="4" stroke="currentColor" fill="transparent" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path className="text-yellow-400" strokeDasharray="10, 100" strokeDashoffset="-80" strokeWidth="4" stroke="currentColor" fill="transparent" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path className="text-red-500" strokeDasharray="5, 100" strokeDashoffset="-90" strokeWidth="4" stroke="currentColor" fill="transparent" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <div className="absolute inset-0 flex flex-col items-center justify-center text-[10px] font-bold">
+                                    <span>Device</span>
+                                    <span>Health</span>
+                                </div>
+                            </div>
+                            <div className="text-[10px] space-y-1">
+                                <p className="font-bold text-sm text-gray-700">Device Health</p>
+                                <div className="flex items-center"><div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>7 Optimal</div>
+                                <div className="flex items-center"><div className="w-2 h-2 rounded-full bg-yellow-400 mr-2"></div>1 Maintenance</div>
+                                <div className="flex items-center"><div className="w-2 h-2 rounded-full bg-red-500 mr-2"></div>0 Error</div>
+                                <p className="font-bold pt-1">Devices Needing Service: 1</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button className="mt-4 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-cog"></i>
+                        <span>Run System Diagnostics</span>
+                    </button>
+                </div>
+            </div>
+        );
+
+        const Barangays = () => (
+            <div className="bg-white rounded-xl shadow-lg h-full overflow-hidden flex flex-col">
+                <div className="p-8 flex justify-between items-start">
+                    <div className="flex items-center space-x-6">
+                        <img src="https://via.placeholder.com/100?text=Minglanilla+Seal" className="w-20 h-20" alt="Seal" />
+                        <h2 className="text-4xl font-bold text-gray-800">Barangays - Minglanilla Cebu</h2>
+                    </div>
+                    <div className="w-24 h-32 opacity-80">
+                         <img src="https://via.placeholder.com/100x150?text=Cebu+Map" alt="Map" />
+                    </div>
+                </div>
+                <div className="px-8 pb-8 flex-1">
+                    <div className="rounded-xl overflow-hidden shadow-md">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-[#0d1b2a] text-white">
+                                <tr>
+                                    <th className="px-6 py-4 font-bold uppercase tracking-wider">ID</th>
+                                    <th className="px-6 py-4 font-bold uppercase tracking-wider">Barangay</th>
+                                    <th className="px-6 py-4 font-bold uppercase tracking-wider text-center">Residents</th>
+                                    <th className="px-6 py-4 font-bold uppercase tracking-wider text-center">Appointments Today</th>
+                                    <th className="px-6 py-4 font-bold uppercase tracking-wider text-center">Transactions Today</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {[
+                                    { id: 'BGY-001', name: 'Poblacion Ward I', residents: '2,450', appts: 12, trans: 8, active: true },
+                                    { id: 'BGY-002', name: 'Vito', residents: '1,980', appts: 10, trans: 6 },
+                                    { id: 'BGY-003', name: 'Calajo-an', residents: '3,110', appts: 15, trans: 11 },
+                                    { id: 'BGY-004', name: 'Linao', residents: '2,870', appts: 14, trans: 9 },
+                                    { id: 'BGY-005', name: 'Tulay', residents: '2,150', appts: 11, trans: 7 },
+                                    { id: 'BGY-006', name: 'Lipata', residents: '2,630', appts: 13, trans: 8 },
+                                    { id: 'BGY-007', name: 'Tunghaan', residents: '2,310', appts: 12, trans: 7 },
+                                    { id: 'BGY-008', name: 'Cadulawan', residents: '1,750', appts: 9, trans: 5 },
+                                ].map((row, idx) => (
+                                    <tr key={idx} className={`${row.active ? 'bg-blue-600 text-white' : 'hover:bg-blue-50'}`}>
+                                        <td className="px-6 py-3 font-medium">{row.id}</td>
+                                        <td className={`px-6 py-3 underline ${row.active ? 'text-white' : 'text-blue-700'}`}>{row.name}</td>
+                                        <td className="px-6 py-3 text-center">
+                                            <span className={`${row.active ? 'bg-blue-400/50' : 'bg-blue-200 text-blue-800'} px-3 py-1 rounded-full text-xs font-bold`}>{row.residents}</span>
+                                        </td>
+                                        <td className="px-6 py-3 text-center">
+                                            <span className={`${row.active ? 'bg-green-500' : 'bg-green-600'} text-white px-3 py-1 rounded-full text-xs font-bold`}>{row.appts}</span>
+                                        </td>
+                                        <td className="px-6 py-3 text-center">
+                                            <span className={`${row.active ? 'bg-orange-400' : 'bg-orange-500'} text-white px-3 py-1 rounded-full text-xs font-bold`}>{row.trans}</span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const UserAccounts = () => (
+            <div className="grid grid-cols-2 gap-8">
+                <div className="bg-white rounded-xl p-8 card-shadow">
+                    <h2 className="text-2xl font-bold text-center mb-8 uppercase tracking-wide">Add New Staff Account</h2>
+                    <div className="space-y-6">
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">Username</label>
+                            <input type="text" className="w-full border-2 border-gray-200 rounded-lg p-3 outline-none focus:border-blue-400" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">Password</label>
+                            <div className="relative">
+                                <input type="password" underline className="w-full border-2 border-gray-200 rounded-lg p-3 pr-10 outline-none focus:border-blue-400" />
+                                <i className="fas fa-eye-slash absolute right-3 top-4 text-gray-400 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1">Assign Barangay</label>
+                            <select className="w-full border-2 border-gray-200 rounded-lg p-3 bg-white outline-none focus:border-blue-400 text-gray-500">
+                                <option>Select Barangay</option>
+                            </select>
+                        </div>
+                        <button className="w-full bg-[#0d1b2a] text-white font-bold py-3 rounded-lg flex items-center justify-center space-x-2 uppercase hover:bg-black transition-colors mt-8">
+                            <i className="fas fa-plus-circle text-yellow-500"></i>
+                            <span>Add Account</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 card-shadow flex flex-col">
+                    <h2 className="text-2xl font-bold text-center mb-6 uppercase tracking-wide">Staff Accounts</h2>
+                    <div className="flex-1 rounded border border-gray-200 overflow-hidden mb-6">
+                        <table className="w-full text-left text-xs">
+                            <thead className="bg-gray-50 border-b">
+                                <tr>
+                                    <th className="p-3 font-bold uppercase">Username</th>
+                                    <th className="p-3 font-bold uppercase">Role</th>
+                                    <th className="p-3 font-bold uppercase">Barangay</th>
+                                    <th className="p-3 font-bold uppercase">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {[
+                                    { user: 'Admin-01', role: 'Admin', bgy: 'Barangay 1', status: 'Active' },
+                                    { user: 'Staff-02', role: 'Staff', bgy: 'Barangay 2', status: 'Active' },
+                                    { user: 'Staff-03', role: 'Staff', bgy: 'Barangay 3', status: 'Deactivated', activeRow: true },
+                                    { user: 'Staff-04', role: 'Staff', bgy: 'Barangay 2', status: 'Active' },
+                                    { user: 'Staff-05', role: 'Staff', bgy: 'Barangay 2', status: 'Active' },
+                                    { user: 'Staff-06', role: 'Staff', bgy: 'Barangay 2', status: 'Active' },
+                                ].map((row, idx) => (
+                                    <tr key={idx} className={`${row.activeRow ? 'bg-gray-600 text-white' : 'bg-[#1b263b] text-gray-200'} border-b border-gray-700`}>
+                                        <td className="p-3">{row.user}</td>
+                                        <td className="p-3">{row.role}</td>
+                                        <td className="p-3">{row.bgy}</td>
+                                        <td className="p-3">
+                                            <span className={`${row.status === 'Active' ? 'bg-green-800 text-green-100' : 'bg-gray-500 text-gray-200'} px-2 py-0.5 rounded text-[10px] font-bold`}>
+                                                {row.status}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="flex space-x-3">
+                        <button className="flex-1 border-2 border-orange-400 text-orange-600 font-bold py-2 rounded-lg uppercase text-xs hover:bg-orange-50">Deactivate</button>
+                        <button className="flex-1 border-2 border-blue-400 text-blue-600 font-bold py-2 rounded-lg uppercase text-xs hover:bg-blue-50">Reactivate</button>
+                        <button className="flex-1 border-2 border-red-700 text-red-700 font-bold py-2 rounded-lg uppercase text-xs hover:bg-red-50 flex items-center justify-center">
+                            <i className="fas fa-trash-alt mr-2"></i> Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const AllReports = () => (
+            <div className="flex flex-col h-full bg-[#f8fafc] rounded-xl overflow-hidden p-6">
+                <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center space-x-4">
+                        <span className="text-sm font-bold text-gray-700">Date Range</span>
+                        <div className="flex items-center space-x-2">
+                            <span className="text-gray-500 text-xs">From</span>
+                            <div className="relative">
+                                <input type="text" className="border rounded px-2 py-1 text-xs w-24" placeholder="YYYY-MM-DD" />
+                                <i className="far fa-calendar absolute right-2 top-1.5 text-gray-400"></i>
+                            </div>
+                            <span className="text-gray-500 text-xs">To</span>
+                            <div className="relative">
+                                <input type="text" className="border rounded px-2 py-1 text-xs w-24" placeholder="YYYY-MM-DD" />
+                                <i className="far fa-calendar absolute right-2 top-1.5 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <select className="border rounded px-3 py-1 text-xs bg-gray-100 min-w-[150px]">
+                            <option>All Services</option>
+                        </select>
+                        <button className="bg-[#0d1b2a] text-white px-4 py-1.5 rounded text-xs font-bold flex items-center space-x-2">
+                            <i className="fas fa-search text-yellow-500"></i>
+                            <span>Generate</span>
+                        </button>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <div className="w-10 h-5 bg-gray-300 rounded-full p-0.5 relative cursor-pointer">
+                            <div className="w-4 h-4 bg-white rounded-full shadow"></div>
+                        </div>
+                        <span className="text-sm font-bold text-gray-800">All Barangays</span>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-6 mb-8">
+                    <div className="bg-white p-4 rounded-xl border-l-4 border-blue-600 shadow-sm">
+                        <p className="text-gray-700 font-bold mb-1">Total Transactions</p>
+                        <p className="text-3xl font-bold text-blue-700">3,450</p>
+                    </div>
+                    <div className="bg-white p-4 rounded-xl border-l-4 border-green-600 shadow-sm">
+                        <p className="text-gray-700 font-bold mb-1">Total Residents</p>
+                        <p className="text-3xl font-bold text-green-700">12,800</p>
+                    </div>
+                    <div className="bg-white p-4 rounded-xl border-l-4 border-yellow-500 shadow-sm relative overflow-hidden">
+                        <p className="text-gray-700 font-bold mb-1">Most Used Service</p>
+                        <div className="flex justify-between items-end">
+                            <p className="text-sm font-bold text-gray-800">Barangay Clearance</p>
+                            <p className="text-xl font-bold text-yellow-600">75%</p>
+                        </div>
+                        <div className="h-1.5 bg-gray-100 rounded-full mt-2">
+                            <div className="h-full bg-yellow-500 w-3/4 rounded-full"></div>
+                        </div>
+                        <img src="https://via.placeholder.com/60x60?text=Doc" className="absolute right-2 top-2 w-12 h-12 opacity-50" />
+                    </div>
+                </div>
+
+                <div className="flex-1 bg-white rounded-xl shadow-sm border p-4 flex flex-col">
+                    <div className="flex space-x-8 h-40 mb-4">
+                        <div className="flex-1 h-full">
+                            <div className="flex items-end justify-between h-32 space-x-2">
+                                {[35, 20, 34, 28, 15, 22, 18, 16].map((h, i) => (
+                                    <div key={i} className="flex-1 flex flex-col items-center">
+                                        <div className="w-full bg-[#0d1b2a]" style={{height: `${h*2}px`}}></div>
+                                        <div className="w-full bg-cyan-600" style={{height: `${(h-5)*2}px`}}></div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex justify-between text-[6px] text-gray-500 mt-1">
+                                <span>Poblacion Ward I</span><span>Vito</span><span>Calajo-an</span><span>Linao</span><span>Tulay</span><span>Lipata</span><span>Tunghaan</span><span>Cadulawan</span>
+                            </div>
+                        </div>
+                        <div className="w-64 h-full flex">
+                            <div className="w-24 h-24 rounded-full bg-blue-600 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-cyan-700 rotate-45 transform origin-bottom-left"></div>
+                                <div className="absolute top-0 left-0 w-1/2 h-1/2 bg-blue-900 -rotate-12 transform origin-bottom-right"></div>
+                            </div>
+                            <div className="flex-1 pl-4 text-[8px] space-y-0.5 self-center">
+                                {['Poblacion Ward I', 'Vito', 'Calajo-an', 'Linao', 'Tulay', 'Lipata', 'Tunghaan', 'Cadulawan'].map(n => (
+                                    <div key={n} className="flex items-center font-bold">
+                                        <div className="w-2 h-2 bg-blue-800 mr-1"></div> {n}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex-1 overflow-hidden rounded-lg border border-gray-200 flex flex-col">
+                        <table className="w-full text-left text-xs">
+                            <thead className="bg-[#0d1b2a] text-white">
+                                <tr>
+                                    <th className="p-3 font-bold uppercase">Resident</th>
+                                    <th className="p-3 font-bold uppercase">Service</th>
+                                    <th className="p-3 font-bold uppercase">Date</th>
+                                    <th className="p-3 font-bold uppercase">Status</th>
+                                    <th className="p-3 font-bold uppercase">Barangay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr className="bg-blue-50 border-b">
+                                    <td className="p-3 font-medium">Juan Dela Cruz</td>
+                                    <td className="p-3">Barangay Clearance</td>
+                                    <td className="p-3">2023-11-15</td>
+                                    <td className="p-3"><span className="bg-green-700 text-white px-2 py-0.5 rounded text-[10px] font-bold">Approved</span></td>
+                                    <td className="p-3">Poblacion Ward I</td>
+                                </tr>
+                                <tr className="bg-white border-b">
+                                    <td className="p-3 font-medium">Maria Santos</td>
+                                    <td className="p-3">Cert. of Indigency</td>
+                                    <td className="p-3">2023-11-16</td>
+                                    <td className="p-3"><span className="bg-orange-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">Pending</span></td>
+                                    <td className="p-3">Calajo-an</td>
+                                </tr>
+                                <tr className="bg-white">
+                                    <td className="p-3 font-medium">Anna Cruz</td>
+                                    <td className="p-3">Business Permit</td>
+                                    <td className="p-3">2023-11-17</td>
+                                    <td className="p-3"><span className="bg-blue-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">Completed</span></td>
+                                    <td className="p-3">Vito</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button className="mt-3 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-cloud-download-alt"></i>
+                        <span>Export to CSV</span>
+                    </button>
+                </div>
+            </div>
+        );
+
+        const Settings = () => (
+            <div className="grid grid-cols-3 gap-6">
+                {/* Profile Settings */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-user-cog text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Profile Settings</h2>
+                        </div>
+                        <div className="space-y-3">
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">Name</label>
+                                <input type="text" defaultValue="Juan Dela Cruz" className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">Role</label>
+                                <input type="text" defaultValue="Administrator" className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">Bio/Notes</label>
+                                <textarea className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400 h-10 resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <button className="mt-6 w-full border border-yellow-600 text-yellow-700 font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-yellow-50 uppercase text-xs">
+                        <i className="fas fa-plus-circle"></i>
+                        <span>Update Profile</span>
+                    </button>
+                </div>
+
+                {/* System Configuration */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-tools text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">System Configuration</h2>
+                        </div>
+                        <div className="space-y-3">
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">Admin Contact Email</label>
+                                <input type="text" className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">System Notifications</label>
+                                <input type="text" className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400" />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">Data Refresh Rate</label>
+                                <select className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400 bg-white">
+                                    <option></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button className="mt-6 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-check-circle"></i>
+                        <span>Save Configuration</span>
+                    </button>
+                </div>
+
+                {/* Security & Passwords */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-key text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Security & Passwords</h2>
+                        </div>
+                        <div className="space-y-2">
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">Current Password</label>
+                                <div className="relative">
+                                    <input type="password" defaultValue=".........." className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400 pr-8" />
+                                    <i className="fas fa-eye-slash absolute right-2 top-2 text-gray-400 cursor-pointer"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">New Password</label>
+                                <div className="relative">
+                                    <input type="password"  className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400 pr-8" />
+                                    <i className="fas fa-eye-slash absolute right-2 top-2 text-gray-400 cursor-pointer"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-bold text-gray-700 mb-0.5">Confirm Password</label>
+                                <div className="relative">
+                                    <input type="password"  className="w-full border rounded px-2 py-1.5 text-xs outline-none focus:border-blue-400 pr-8" />
+                                    <i className="fas fa-eye-slash absolute right-2 top-2 text-gray-400 cursor-pointer"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button className="mt-4 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-key text-yellow-600 text-[10px]"></i>
+                        <span>Change Password</span>
+                    </button>
+                </div>
+
+                {/* Logs & Audit Trail */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-table text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Logs & Audit Trail</h2>
+                        </div>
+                        <div className="overflow-hidden rounded border border-gray-100">
+                            <table className="w-full text-[8px] text-left">
+                                <thead className="bg-[#0d1b2a] text-white">
+                                    <tr>
+                                        <th className="p-1">Date/Time</th>
+                                        <th className="p-1">Action</th>
+                                        <th className="p-1 text-right">User</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className="bg-blue-50 border-b border-gray-100">
+                                        <td className="p-1">2023-11-18 10:15</td>
+                                        <td className="p-1 font-bold">Updated Password</td>
+                                        <td className="p-1 text-right">Admin-01</td>
+                                    </tr>
+                                    <tr className="bg-white border-b border-gray-100">
+                                        <td className="p-1">2023-11-18 10:15</td>
+                                        <td className="p-1 font-bold">Updated Password</td>
+                                        <td className="p-1 text-right">Admin-01</td>
+                                    </tr>
+                                    <tr className="bg-blue-50 border-b border-gray-100">
+                                        <td className="p-1">2023-11-18 10:15</td>
+                                        <td className="p-1 font-bold">Updated Password</td>
+                                        <td className="p-1 text-right">Admin-01</td>
+                                    </tr>
+                                    <tr className="bg-white">
+                                        <td className="p-1">2023-11-18 10:15</td>
+                                        <td className="p-1 font-bold">Updated Password</td>
+                                        <td className="p-1 text-right">Admin-01</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <button className="mt-4 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-cloud-download-alt text-yellow-500"></i>
+                        <span>Export Logs to CSV</span>
+                    </button>
+                </div>
+
+                {/* Reports Options */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-chart-bar text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">Reports Options</h2>
+                        </div>
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <label className="text-[10px] font-bold text-gray-700">Default Report Type</label>
+                                <select className="border rounded px-2 py-1 text-xs bg-white outline-none w-24">
+                                    <option>Transaction</option>
+                                </select>
+                            </div>
+                            <div className="flex items-center justify-between">
+                                <label className="text-[10px] font-bold text-gray-700">Date Format</label>
+                                <select className="border rounded px-2 py-1 text-xs bg-white outline-none w-24">
+                                    <option>YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                            <div className="flex items-center justify-between">
+                                <label className="text-[10px] font-bold text-gray-700">Default Barangay for All Reports</label>
+                                <select className="border rounded px-2 py-1 text-xs bg-white outline-none w-5 overflow-hidden">
+                                    <option></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button className="mt-6 w-full border border-yellow-600 text-yellow-700 font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-yellow-50 uppercase text-xs">
+                        <i className="fas fa-sync text-black"></i>
+                        <span>Update Options</span>
+                    </button>
+                </div>
+
+                {/* General & Theme */}
+                <div className="bg-white rounded-xl p-5 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div className="flex items-center space-x-2 mb-4">
+                            <i className="fas fa-palette text-yellow-600 text-2xl"></i>
+                            <h2 className="text-lg font-bold text-gray-800 uppercase">General & Theme</h2>
+                        </div>
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <label className="text-[10px] font-bold text-gray-700">System Language</label>
+                                <select className="border rounded px-2 py-1 text-xs bg-white outline-none w-24">
+                                    <option></option>
+                                </select>
+                            </div>
+                            <div className="flex items-center justify-between">
+                                <label className="text-[10px] font-bold text-gray-700">Display Mode</label>
+                                <select className="border rounded px-2 py-1 text-xs bg-white outline-none w-24">
+                                    <option>Dark</option>
+                                </select>
+                            </div>
+                            <div className="flex items-center justify-between">
+                                <label className="text-[10px] font-bold text-gray-700">Theme Colors</label>
+                                <select className="border rounded px-2 py-1 text-xs bg-white outline-none w-24">
+                                    <option>Navy/Gold</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button className="mt-4 w-full bg-[#0d1b2a] text-white font-bold py-2 rounded-lg flex items-center justify-center space-x-2 hover:bg-black uppercase text-xs">
+                        <i className="fas fa-cog text-yellow-600"></i>
+                        <span>Apply General</span>
+                    </button>
+                </div>
+            </div>
+        );
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('Dashboard');
+
+            const renderContent = () => {
+                switch(activeTab) {
+                    case 'Dashboard': return <Dashboard />;
+                    case 'User Accounts': return <UserAccounts />;
+                    case 'Barangays': return <Barangays />;
+                    case 'All Reports': return <AllReports />;
+                    case 'Settings': return <Settings />;
+                    default: return <Dashboard />;
+                }
+            };
+
+            return (
+                <div className="flex h-screen main-bg">
+                    {/* Sidebar */}
+                    <div className="w-64 sidebar-bg flex flex-col border-r border-gray-800">
+                        <div className="p-6">
+                            <div className="w-12 h-12 bg-blue-900/30 rounded-lg flex items-center justify-center mb-10">
+                                <i className="fas fa-bars text-gray-400"></i>
+                            </div>
+                        </div>
+                        <nav className="flex-1 space-y-1 px-2">
+                            <SidebarItem icon="fas fa-home" label="Dashboard" active={activeTab === 'Dashboard'} onClick={() => setActiveTab('Dashboard')} color="text-blue-500" />
+                            <SidebarItem icon="fas fa-users" label="User Accounts" active={activeTab === 'User Accounts'} onClick={() => setActiveTab('User Accounts')} color="text-green-500" />
+                            <SidebarItem icon="fas fa-building" label="Barangays" active={activeTab === 'Barangays'} onClick={() => setActiveTab('Barangays')} color="text-orange-500" />
+                            <SidebarItem icon="fas fa-chart-bar" label="All Reports" active={activeTab === 'All Reports'} onClick={() => setActiveTab('All Reports')} color="text-cyan-500" />
+                            <SidebarItem icon="fas fa-cog" label="Settings" active={activeTab === 'Settings'} onClick={() => setActiveTab('Settings')} color="text-purple-500" />
+                        </nav>
+                    </div>
+
+                    {/* Main Content Area */}
+                    <div className="flex-1 flex flex-col overflow-hidden relative">
+                        <Header />
+                        <main className="flex-1 overflow-y-auto p-8 pt-4">
+                            {renderContent()}
+                        </main>
+                        
+                        {/* Save Changes Floating Button for Settings */}
+                        {activeTab === 'Settings' && (
+                            <div className="absolute bottom-6 right-6">
+                                <button className="bg-yellow-600 text-white font-bold px-4 py-2 rounded shadow-2xl flex items-center space-x-2 text-xs uppercase tracking-tighter">
+                                    <i className="fas fa-check-circle"></i>
+                                    <span>Save Changes</span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

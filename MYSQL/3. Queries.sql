@@ -1,0 +1,11 @@
+USE brgy_aqms;
+SELECT * FROM users;
+SELECT * FROM transactions;
+SELECT * FROM appointments;
+SELECT * FROM barangays;
+SELECT * FROM queue;
+SELECT * FROM residents;
+SELECT * FROM services;
+SELECT * FROM audit_log;
+SELECT * FROM queue_log;
+SELECT * FROM logs;

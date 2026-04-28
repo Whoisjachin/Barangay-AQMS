@@ -1,0 +1,223 @@
+/**
+ * ModernStatCard - Quick Reference Card
+ * ====================================
+ */
+
+// BASIC USAGE
+// -----------
+var card = new ModernStatCard 
+{ 
+    Size = new Size(300, 120),
+    CardBackColor = Color.White,
+    BorderRadius = 16,
+    ShowShadow = true
+};
+
+// ADD ICON (56x56, left side)
+var pic = new PictureBox 
+{ 
+    Image = Resources.users_teal,
+    Size = new Size(56, 56),
+    Location = new Point(16, 32),
+    SizeMode = PictureBoxSizeMode.Zoom,
+    BackColor = Color.Transparent 
+};
+card.Controls.Add(pic);
+
+// ADD TITLE (bold, blue, top-right)
+var lblTitle = new Label 
+{ 
+    Text = "Total Residents",
+    Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+    ForeColor = UiTheme.PrimaryBlue,
+    Location = new Point(88, 16),
+    Size = new Size(196, 24),
+    BackColor = Color.Transparent 
+};
+card.Controls.Add(lblTitle);
+
+// ADD VALUE (large bold number, bottom-right)
+var lblValue = new Label 
+{ 
+    Text = "1,240",
+    Font = new Font("Segoe UI", 20f, FontStyle.Bold),
+    ForeColor = Color.FromArgb(52, 58, 64),
+    Location = new Point(88, 48),
+    Size = new Size(196, 40),
+    BackColor = Color.Transparent 
+};
+card.Controls.Add(lblValue);
+
+// ADD TO PARENT
+parentPanel.Controls.Add(card);
+
+
+// PROPERTIES
+// ----------
+card.BorderRadius = 16;        // Corner roundness: 0-20+ pixels
+card.CardBackColor = Color.White;  // Fill color
+card.ShowShadow = true;        // Enable/disable subtle shadow
+card.BorderColor = Color.FromArgb(220, 225, 235);  // Border color
+
+
+// USING THE FACTORY HELPER
+// -------------------------
+var card = ModernStatCardExample.CreateStatCard(
+    title: "Total Residents",
+    value: "1,240",
+    icon: Resources.users_teal,
+    cardSize: new Size(300, 120)
+);
+parentPanel.Controls.Add(card);
+
+
+// CREATING MULTIPLE CARDS
+// ------------------------
+var cardSpecs = new (string, string, Image?)[]
+{
+    ("Total Residents", "1,240", Resources.users_teal),
+    ("Pending Appts", "42", Resources.calendar_plus_gold),
+    ("Active Queues", "8", Resources.server_bluegray),
+    ("Transactions", "523", Resources.history_purple),
+    ("Released", "18", Resources.wallet_green)
+};
+
+foreach (var (title, value, icon) in cardSpecs)
+{
+    var card = ModernStatCardExample.CreateStatCard(title, value, icon);
+    flowLayout.Controls.Add(card);
+}
+
+
+// STYLING VARIATIONS
+// -------------------
+
+// Flat design (no shadow)
+card.ShowShadow = false;
+card.BorderRadius = 8;
+
+// Soft rounded (modern look)
+card.BorderRadius = 20;
+card.ShowShadow = true;
+
+// Colored background
+card.CardBackColor = Color.FromArgb(245, 255, 250);  // Light tint
+lblTitle.ForeColor = Color.FromArgb(0, 100, 50);     // Dark green
+
+
+// LAYOUT GUIDE
+// ============
+// Card Size: 300 × 120 pixels
+//
+// ┌──────────────────────────────────────┐
+// │ [56×56]  Total Residents     (88,16) │
+// │ Icon                                 │
+// │ (16,32)  1,240               (88,48) │
+// │          (large bold)                │
+// └──────────────────────────────────────┘
+//
+// Key coordinates:
+// Icon:    X=16,  Y=(Height-56)/2
+// Title:   X=88,  Y=16
+// Value:   X=88,  Y=48
+
+
+// PARENT CONTAINER SETUP
+// ----------------------
+// For best appearance, use an OffWhite parent:
+var parent = new Panel 
+{ 
+    BackColor = UiTheme.OffWhite  // #F4F6F9
+};
+
+// White cards will "pop" against the background
+
+
+// DYNAMIC UPDATES
+// ---------------
+// Update value at runtime
+var lblValue = card.Controls.OfType<Label>()
+    .FirstOrDefault(l => l.Font.Size > 16);
+if (lblValue != null)
+    lblValue.Text = newValue.ToString("N0");
+
+
+// COLORS REFERENCE
+// ----------------
+// From UiTheme class:
+UiTheme.PrimaryBlue    // #003580 (dark blue for titles)
+UiTheme.OffWhite       // #F4F6F9 (background)
+UiTheme.LightGray      // #D0D7E3 (light gray)
+Color.White            // #FFFFFF (card fill)
+Color.FromArgb(52, 58, 64)  // Dark gray (values)
+
+
+// COMMON SIZES
+// ============
+CardSize: new Size(300, 120)     // Standard stat card
+IconSize: new Size(56, 56)       // Standard icon
+BorderRadius: 16                 // Standard modern look
+BorderRadius: 20                 // More rounded
+BorderRadius: 8                  // Less rounded
+
+
+// FONTS
+// -----
+TitleFont: new Font("Segoe UI", 10f, FontStyle.Bold)
+ValueFont: new Font("Segoe UI", 20f, FontStyle.Bold)
+SubtitleFont: new Font("Segoe UI", 8.5f)
+
+
+// POSITIONING FORMULA
+// ====================
+// For a 300×120 card:
+// Icon Left:    16
+// Icon Top:     (120 - 56) / 2 = 32
+// Text Left:    16 + 56 + 16 = 88
+// Title Top:    12
+// Value Top:    Title.Bottom + 4 = 40
+
+
+// DESIGNER.CS SETUP
+// =================
+// private ModernStatCard cardResidents = null!;
+// 
+// In InitializeComponent():
+// cardResidents = new ModernStatCard
+// {
+//     Size = new Size(300, 112),
+//     CardBackColor = Color.White,
+//     BorderRadius = 16,
+//     ShowShadow = true,
+//     Margin = new Padding(10),
+//     Name = "cardResidents"
+// };
+// 
+// // Add child controls...
+// // flowLayout.Controls.Add(cardResidents);
+
+
+// DATAFLOW EXAMPLE
+// ================
+// 1. LoadDashboardData() calls DatabaseManager.GetDashboardSummary()
+// 2. For each metric, find the label and update text:
+//    lblResidentsValue.Text = summary.TotalResidents.ToString("N0");
+// 3. Card automatically repaints with new values
+
+
+// TROUBLESHOOTING
+// ===============
+// Q: Card doesn't show?
+//    A: Ensure Size is set (not 0,0). Check Parent controls.
+// 
+// Q: Corners not visible?
+//    A: BorderRadius must be > 0. Check AntiAlias is enabled.
+// 
+// Q: Labels overlapping?
+//    A: Adjust Location and Size properties to avoid overlap.
+// 
+// Q: Icon too large/small?
+//    A: Use PictureBoxSizeMode.Zoom and adjust Size property.
+// 
+// Q: Shadow missing?
+//    A: Set ShowShadow = true. Shadow is visible with transparent parent.

@@ -1,0 +1,258 @@
+/**
+ * MIGRATION GUIDE: Refactoring AdminDashboardPanel to Use ModernStatCard
+ * =====================================================================
+ * 
+ * This guide shows how to gradually migrate from the current hardcoded
+ * stat card implementation to the reusable ModernStatCard control.
+ * 
+ * CURRENT IMPLEMENTATION:
+ * ----------------------
+ * The AdminDashboardPanel currently uses a custom ConfigureStatCard() method
+ * in the Designer that manually creates panels with rounded corners.
+ * 
+ * BENEFITS OF MIGRATION:
+ * ----------------------
+ * 1. Code reusability across multiple forms
+ * 2. Easier to maintain and update styling
+ * 3. Can use it in Forms/Designer.cs if needed
+ * 4. Cleaner separation of concerns
+ * 5. Easier to add new variations (colored backgrounds, etc.)
+ * 
+ * MIGRATION STEPS:
+ * ================
+ * 
+ * STEP 1: Update AdminDashboardPanel.Designer.cs
+ * -----------------------------------------------
+ * 
+ * Instead of:
+ *   private Panel pnlResidents = null!;
+ *   private PictureBox picResidents = null!;
+ *   etc.
+ * 
+ * Use:
+ *   private ModernStatCard cardResidents = null!;
+ *   private ModernStatCard cardAppointments = null!;
+ *   private ModernStatCard cardQueues = null!;
+ *   private ModernStatCard cardTransactions = null!;
+ *   private ModernStatCard cardReleased = null!;
+ * 
+ * 
+ * STEP 2: Simplify InitializeComponent()
+ * ----------------------------------------
+ * 
+ * Replace ConfigureCard/ConfigureStatCard calls with:
+ * 
+ *   cardResidents = new ModernStatCard
+ *   {
+ *       CardBackColor = Color.White,
+ *       BorderRadius = 16,
+ *       ShowShadow = true,
+ *       Size = new Size(300, 112),
+ *       Margin = new Padding(10),
+ *       Name = "cardResidents"
+ *   };
+ *   
+ *   // Add child controls
+ *   var picIcon = new PictureBox
+ *   {
+ *       Image = BrgyAQMS.Properties.Resources.users_teal,
+ *       Size = new Size(56, 56),
+ *       Location = new Point(16, 28),
+ *       SizeMode = PictureBoxSizeMode.Zoom,
+ *       BackColor = Color.Transparent
+ *   };
+ *   cardResidents.Controls.Add(picIcon);
+ *   
+ *   var lblTitle = new Label
+ *   {
+ *       Text = "Total Residents",
+ *       Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+ *       ForeColor = UiTheme.PrimaryBlue,
+ *       Location = new Point(88, 16),
+ *       Size = new Size(196, 24),
+ *       BackColor = Color.Transparent
+ *   };
+ *   cardResidents.Controls.Add(lblTitle);
+ *   
+ *   var lblValue = new Label
+ *   {
+ *       Name = "lblResidentsValue",
+ *       Text = "0",
+ *       Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+ *       ForeColor = Color.FromArgb(52, 58, 64),
+ *       Location = new Point(88, 40),
+ *       Size = new Size(196, 40),
+ *       BackColor = Color.Transparent
+ *   };
+ *   cardResidents.Controls.Add(lblValue);
+ *   
+ *   flowLayoutPanelCards.Controls.Add(cardResidents);
+ * 
+ * 
+ * STEP 3: Create a Factory Method (Optional but Recommended)
+ * -----------------------------------------------------------
+ * 
+ * Add to AdminDashboardPanel.cs:
+ * 
+ *   private ModernStatCard CreateStatCard(
+ *       string name,
+ *       string title,
+ *       Image? icon)
+ *   {
+ *       var card = new ModernStatCard
+ *       {
+ *           CardBackColor = Color.White,
+ *           BorderRadius = 16,
+ *           ShowShadow = true,
+ *           Size = new Size(300, 112),
+ *           Margin = new Padding(10),
+ *           Name = name
+ *       };
+ *
+ *       // Icon (left)
+ *       var pic = new PictureBox
+ *       {
+ *           Image = icon,
+ *           Size = new Size(56, 56),
+ *           Location = new Point(16, 28),
+ *           SizeMode = PictureBoxSizeMode.Zoom,
+ *           BackColor = Color.Transparent
+ *       };
+ *       card.Controls.Add(pic);
+ *
+ *       // Title (top-right)
+ *       var lbl = new Label
+ *       {
+ *           Text = title,
+ *           Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+ *           ForeColor = UiTheme.PrimaryBlue,
+ *           Location = new Point(88, 16),
+ *           Size = new Size(196, 24),
+ *           BackColor = Color.Transparent
+ *       };
+ *       card.Controls.Add(lbl);
+ *
+ *       // Value label (bottom-right)
+ *       var lblVal = new Label
+ *       {
+ *           Name = $"lbl{name}Value",
+ *           Text = "0",
+ *           Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+ *           ForeColor = Color.FromArgb(52, 58, 64),
+ *           Location = new Point(88, 40),
+ *           Size = new Size(196, 40),
+ *           BackColor = Color.Transparent
+ *       };
+ *       card.Controls.Add(lblVal);
+ *
+ *       return card;
+ *   }
+ * 
+ * Then use in InitializeComponent():
+ * 
+ *   cardResidents = CreateStatCard("cardResidents", "Total Residents", Resources.users_teal);
+ *   cardAppointments = CreateStatCard("cardAppointments", "Pending Appointments", Resources.calendar_plus_gold);
+ *   // etc.
+ *   
+ *   flowLayoutPanelCards.Controls.Add(cardResidents);
+ *   flowLayoutPanelCards.Controls.Add(cardAppointments);
+ *   // etc.
+ * 
+ * 
+ * STEP 4: Update LoadDashboardData()
+ * -----------------------------------
+ * 
+ * // Current approach still works - just find labels by name
+ * var lblValue = cardResidents.Controls.OfType<Label>()
+ *     .FirstOrDefault(l => l.Name == "lblResidentsValue");
+ * if (lblValue != null)
+ *     lblValue.Text = summary.TotalResidents.ToString("N0");
+ * 
+ * 
+ * STEP 5: (BONUS) Use ModernStatCardExample Helper
+ * --------------------------------------------------
+ * 
+ * For maximum reusability, use the example helper:
+ * 
+ *   var card = ModernStatCardExample.CreateStatCard(
+ *       title: "Total Residents",
+ *       value: summary.TotalResidents.ToString("N0"),
+ *       icon: BrgyAQMS.Properties.Resources.users_teal,
+ *       cardSize: new Size(300, 112)
+ *   );
+ *   flowLayoutPanelCards.Controls.Add(card);
+ * 
+ * But you'll need a way to update values on data refresh...
+ * 
+ * 
+ * COMPLETE EXAMPLE: Minimal Refactor
+ * ===================================
+ * 
+ * AdminDashboardPanel.Designer.cs:
+ * 
+ *   private ModernStatCard cardResidents = null!;
+ *   private ModernStatCard cardAppointments = null!;
+ *   private ModernStatCard cardQueues = null!;
+ *   private ModernStatCard cardTransactions = null!;
+ *   private ModernStatCard cardReleased = null!;
+ *   private Label lblResidentsValue = null!;
+ *   private Label lblAppointmentsValue = null!;
+ *   private Label lblQueuesValue = null!;
+ *   private Label lblTransactionsValue = null!;
+ *   private Label lblReleasedValue = null!;
+ *   
+ *   private void InitializeComponent()
+ *   {
+ *       // ... existing code ...
+ *       
+ *       cardResidents = ModernStatCardExample.CreateStatCard(
+ *           "Total Residents", "0", Resources.users_teal);
+ *       flowLayoutPanelCards.Controls.Add(cardResidents);
+ *       lblResidentsValue = cardResidents.Controls.OfType<Label>()
+ *           .Last(l => l.Text == "0");
+ *       
+ *       cardAppointments = ModernStatCardExample.CreateStatCard(
+ *           "Pending Appointments", "0", Resources.calendar_plus_gold);
+ *       flowLayoutPanelCards.Controls.Add(cardAppointments);
+ *       lblAppointmentsValue = cardAppointments.Controls.OfType<Label>()
+ *           .Last(l => l.Text == "0");
+ *       
+ *       // ... and so on for other cards ...
+ *   }
+ * 
+ * AdminDashboardPanel.cs:
+ * 
+ *   private void LoadDashboardData()
+ *   {
+ *       var summary = DatabaseManager.Instance.GetDashboardSummary();
+ *       if (summary == null)
+ *       {
+ *           MessageBox.Show("Failed to load dashboard data.", "Error", ...);
+ *           return;
+ *       }
+ *
+ *       lblResidentsValue.Text = summary.TotalResidents.ToString("N0");
+ *       lblAppointmentsValue.Text = summary.PendingAppointments.ToString("N0");
+ *       lblQueuesValue.Text = summary.ActiveQueuesCount.ToString("N0");
+ *       lblTransactionsValue.Text = summary.TotalTransactionsAllTime.ToString("N0");
+ *       lblReleasedValue.Text = summary.TransactionsReleasedToday.ToString("N0");
+ *   }
+ * 
+ * 
+ * TESTING CHECKLIST:
+ * ==================
+ * □ Build succeeds
+ * □ AdminDashboardPanel displays stat cards
+ * □ Cards have rounded corners
+ * □ Shadow is visible
+ * □ Icons are displayed and aligned
+ * □ Titles are in PrimaryBlue color
+ * □ Values update from database on load
+ * □ Activity log displays below cards
+ * □ Empty state shows when no activities
+ * 
+ * ROLLBACK PLAN:
+ * ==============
+ * If needed to revert, the original AdminDashboardPanel code is still available.
+ * ModernStatCard is a drop-in replacement with no breaking changes.
+ */

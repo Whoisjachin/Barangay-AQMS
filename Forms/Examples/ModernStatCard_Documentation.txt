@@ -1,0 +1,199 @@
+/**
+ * ModernStatCard Control - Complete Documentation
+ * ================================================
+ * 
+ * A modern, reusable WinForms control for displaying metrics in rounded cards
+ * with optional shadows. Perfect for admin dashboards and analytics views.
+ * 
+ * FEATURES:
+ * --------
+ * • Smooth rounded corners using GraphicsPath & AntiAliasing
+ * • Customizable border radius (0-any value)
+ * • Optional shadow effect
+ * • Auto-calculated darker border color
+ * • Transparent background for layering
+ * • Double-buffered for flicker-free rendering
+ * 
+ * PROPERTIES:
+ * ----------
+ * 1. BorderRadius (int) - Default: 16
+ *    Controls the corner roundness in pixels.
+ *    - 0-8: Sharp, minimal rounding
+ *    - 12-16: Modern, standard dashboard look
+ *    - 20+: Very rounded, soft appearance
+ * 
+ * 2. CardBackColor (Color) - Default: Color.White
+ *    The fill color of the card background.
+ *    TIP: Use Color.White for contrast on OffWhite parents.
+ * 
+ * 3. ShowShadow (bool) - Default: true
+ *    Renders a subtle 2px shadow. Set false for flat design.
+ * 
+ * 4. BorderColor (Color) - Default: Auto-calculated
+ *    The 1px outline color. Usually darker than CardBackColor.
+ * 
+ * QUICK START:
+ * -----------
+ * 
+ * // Create a simple stat card
+ * var card = new ModernStatCard
+ * {
+ *     Size = new Size(300, 120),
+ *     CardBackColor = Color.White,
+ *     BorderRadius = 16,
+ *     ShowShadow = true
+ * };
+ * 
+ * // Add title label
+ * var lblTitle = new Label
+ * {
+ *     Text = "Total Residents",
+ *     Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+ *     ForeColor = UiTheme.PrimaryBlue,
+ *     Location = new Point(16, 12),
+ *     AutoSize = true,
+ *     BackColor = Color.Transparent
+ * };
+ * card.Controls.Add(lblTitle);
+ * 
+ * // Add value label
+ * var lblValue = new Label
+ * {
+ *     Text = "1,240",
+ *     Font = new Font("Segoe UI", 20f, FontStyle.Bold),
+ *     ForeColor = Color.FromArgb(52, 58, 64),
+ *     Location = new Point(16, 40),
+ *     AutoSize = true,
+ *     BackColor = Color.Transparent
+ * };
+ * card.Controls.Add(lblValue);
+ * 
+ * // Add icon (optional)
+ * var picIcon = new PictureBox
+ * {
+ *     Image = Resources.users_teal,
+ *     Size = new Size(56, 56),
+ *     Location = new Point(220, 32),
+ *     SizeMode = PictureBoxSizeMode.Zoom,
+ *     BackColor = Color.Transparent
+ * };
+ * card.Controls.Add(picIcon);
+ * 
+ * // Add to parent
+ * flowLayout.Controls.Add(card);
+ * 
+ * RECOMMENDED LAYOUT (Icon on Left, Text on Right):
+ * --------------------------------------------------
+ * 
+ *  ┌─────────────────────────────────────────┐
+ *  │  [Icon]  Title                          │
+ *  │  (56×56) Value                          │
+ *  │          (large bold number)            │
+ *  └─────────────────────────────────────────┘
+ * 
+ * Coordinates:
+ * - Icon:   Left=16, Top=(Height-56)/2, Size=56×56
+ * - Title:  Left=80, Top=12, Width=220
+ * - Value:  Left=80, Top=40, Width=220
+ * 
+ * THEME INTEGRATION:
+ * ------------------
+ * 
+ * Use with BrgyAQMS.Forms.UiTheme for consistency:
+ * 
+ * // On a white card
+ * card.CardBackColor = UiTheme.OffWhite;      // Light background
+ * lblTitle.ForeColor = UiTheme.PrimaryBlue;   // Dark blue title
+ * 
+ * // On an OffWhite parent
+ * parentPanel.BackColor = UiTheme.OffWhite;
+ * card.CardBackColor = Color.White;           // White card pops
+ * 
+ * STYLING VARIATIONS:
+ * -------------------
+ * 
+ * 1. FLAT DESIGN (No Shadow)
+ *    card.ShowShadow = false;
+ *    card.BorderRadius = 8;
+ * 
+ * 2. SOFT ROUNDED (More Modern)
+ *    card.ShowShadow = true;
+ *    card.BorderRadius = 20;
+ * 
+ * 3. COLORED BACKGROUND
+ *    card.CardBackColor = Color.FromArgb(245, 255, 250);  // Light green
+ *    lblTitle.ForeColor = Color.FromArgb(0, 100, 50);      // Dark green
+ *    lblValue.ForeColor = Color.FromArgb(0, 150, 80);      // Brighter green
+ * 
+ * 4. MINIMAL STYLE (No Border)
+ *    card.BorderColor = card.CardBackColor;  // Border same as background
+ * 
+ * PERFORMANCE NOTES:
+ * ------------------
+ * • DoubleBuffered = true (prevents flicker)
+ * • GraphicsPath.Dispose() called automatically
+ * • Invalidate() only when properties change
+ * • AntiAliasing enabled for smooth edges
+ * 
+ * RESPONSIVE BEHAVIOR:
+ * --------------------
+ * The card uses Anchor properties for child controls.
+ * Example: AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right
+ * This makes labels resize with the card.
+ * 
+ * INTEGRATION WITH DATAGRIDVIEW:
+ * ----------------------------------------
+ * ModernStatCard is a Panel, so it can be:
+ * • Added to FlowLayoutPanel (wraps automatically)
+ * • Added to TableLayoutPanel (fixed positions)
+ * • Nested in other Panel containers
+ * • Docked to fill available space
+ * 
+ * EXAMPLE: Grid of 5 Cards
+ * 
+ * var flowPanel = new FlowLayoutPanel
+ * {
+ *     Dock = DockStyle.Top,
+ *     Height = 160,
+ *     Padding = new Padding(20),
+ *     FlowDirection = FlowDirection.LeftToRight,
+ *     WrapContents = true
+ * };
+ * 
+ * var cardData = new[]
+ * {
+ *     ("Total Residents", "1,240", Resources.users_teal),
+ *     ("Pending Appts", "42", Resources.calendar_plus_gold),
+ *     ("Active Queues", "8", Resources.server_bluegray),
+ *     ("Transactions", "523", Resources.history_purple),
+ *     ("Released Today", "18", Resources.wallet_green)
+ * };
+ * 
+ * foreach (var (title, value, icon) in cardData)
+ * {
+ *     var card = ModernStatCardExample.CreateStatCard(title, value, icon);
+ *     flowPanel.Controls.Add(card);
+ * }
+ * 
+ * parent.Controls.Add(flowPanel);
+ * 
+ * TROUBLESHOOTING:
+ * ----------------
+ * 
+ * Q: Card appears flat (no shadow)?
+ * A: Set ShowShadow = true. Shadow uses semi-transparent black.
+ * 
+ * Q: Labels are cut off?
+ * A: Ensure label Size is large enough. Use AutoSize = false and set Size explicitly.
+ * 
+ * Q: Corners not smooth?
+ * A: AntiAliasing is enabled. Check Windows zoom level. Increase BorderRadius to 20+.
+ * 
+ * Q: Card background not showing?
+ * A: Parent container might have same color. Use UiTheme.OffWhite for parent,
+ *    Color.White for cards.
+ * 
+ * Q: Icon too large or misaligned?
+ * A: Set PictureBoxSizeMode = PictureBoxSizeMode.Zoom.
+ *    Adjust Size and Location properties to match layout.
+ */
